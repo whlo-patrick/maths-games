@@ -1,0 +1,168 @@
+<style>
+    body {
+        font-family: "Comic Neue", cursive;
+        text-align: center;
+        margin: 0;
+        padding: 20px;
+    }
+    div#popUp {
+        height: 100%;
+        z-index: 90;
+        position: absolute;
+        top: 0px;
+        left: 0px;
+        width: 100%;
+        border-radius: 10px;
+        display: block;
+        display: none;
+        background-color: rgba(255, 255, 255, 50%);
+    }
+    div#popUpText {
+        z-index: 99;
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, 0px);
+        width: 200px;
+        border-radius: 10px;
+        padding: 30px;
+        display: block;
+        text-align: center;
+        display: none;
+        background-color: rgba(255, 255, 255, 100%);
+        border: solid, 3px;
+        font-size: 30px;
+    }
+    div.line_background {
+        z-index: -99;
+        width: 100%;
+        height: 20%;
+        background-color: #000000;
+        width: 5px;
+        position: absolute;
+    }
+    div.line1 {
+        transform: rotate(30deg);
+        -webkit-transform: rotate(30deg);
+        -ms-transform: rotate(30deg);
+        left: calc(50% - 30px);
+    }
+    div.line2 {
+        right: calc(50% - 30px);
+        transform: rotate(-30deg);
+        -webkit-transform: rotate(-30deg);
+        -ms-transform: rotate(-30deg);
+    }
+
+    div.num {
+        border: solid 3px;
+        width: calc(45%);
+        max-width: 100px;
+        aspect-ratio: 1 / 1;
+        font-size: 90px;
+        text-align: center;
+        align-content: center;
+        border-radius: 50%;
+        z-index: 50;
+        background-color: #fff;
+    }
+    div.flex-container {
+        display: flex;
+        text-align: center;
+        grid-gap: 10px;
+        justify-content: center;
+        /* max-width: 400px; */
+    }
+    div.answer {
+        border: solid 3px;
+        width: calc(25%);
+        max-width: 110px;
+        aspect-ratio: 1 / 1;
+        font-size: 50px;
+        text-align: center;
+        align-content: center;
+    }
+    div.wrong {
+        color: #f00;
+    }
+    div.right {
+        color: rgb(0, 4, 255);
+    }
+    div.quickright {
+        color: #0f0;
+    }
+    img#movingObject {
+        position: relative;
+        z-index: 99;
+        background-color: rgba(255, 255, 255, 0%);
+        width: 75px;
+        height: 75px;
+    }
+    img#targetObject {
+        position: relative;
+        left: calc(100% - 150px); /*width of target and moving */
+        z-index: 98;
+        width: 75px;
+        height: 75px;
+    }
+    div#score {
+        font-size: 40px;
+        text-align: center;
+    }
+    div#final {
+        text-align: center;
+    }
+</style>
+<head>
+    <title>Color Matching Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+</head>
+<script src="resources/mini_game_core.js"></script>
+<script src="resources/mathbreak.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet" />
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+</head>
+<body onload="initial_run()">
+    <div id="popUpText">Fail<br />Your score: <span id="scoreNumberDisplay"></span><br /><a href="javascript: location.reload();">[Restart]</a></div>
+    <div id="popUp"></div>
+    <div class="flex-container" style="align-items: center">
+        <div id="score">Score: <span id="scoreNumber"></span> [<span id="highscore"></span>]</div>
+    </div>
+    <div class="line_background line1"></div>
+    <div class="line_background line2"></div>
+    <div class="flex-container" style="align-items: center">
+        <div id="box1" class="num"></div>
+    </div>
+    <div class="flex-container" style="align-items: center; grid-gap: 50px">
+        <div id="box2" class="num"></div>
+        <div class="num"></div>
+    </div>
+    <br />
+    <div class="flex-container" style="justify-content: center; grid-gap: 0px">
+        <div id="ans1" ans="1" correct="" class="answer" onclick="checkAns_mathbreak(1, refreshID)">1</div>
+        <div id="ans2" ans="2" correct="" class="answer" onclick="checkAns_mathbreak(2, refreshID)">2</div>
+        <div id="ans3" ans="3" correct="" class="answer" onclick="checkAns_mathbreak(3, refreshID)">3</div>
+    </div>
+    <div class="flex-container" style="justify-content: center; grid-gap: 0px">
+        <div id="ans4" ans="4" correct="" class="answer" onclick="checkAns_mathbreak(4, refreshID)">4</div>
+        <div id="ans5" ans="5" correct="" class="answer" onclick="checkAns_mathbreak(5, refreshID)">5</div>
+        <div id="ans6" ans="6" correct="" class="answer" onclick="checkAns_mathbreak(6, refreshID)">6</div>
+    </div>
+    <div class="flex-container" style="justify-content: center; grid-gap: 0px">
+        <div id="ans7" ans="7" correct="" class="answer" onclick="checkAns_mathbreak(7, refreshID)">7</div>
+        <div id="ans8" ans="8" correct="" class="answer" onclick="checkAns_mathbreak(8, refreshID)">8</div>
+        <div id="ans9" ans="9" correct="" class="answer" onclick="checkAns_mathbreak(9, refreshID)">9</div>
+    </div>
+
+    <br />
+    <div class="flex-container">
+        <div style="max-width: 450px; display: flex; width: 100%">
+            <img id="movingObject" src="resources/moving2.png" />
+            <img id="targetObject" src="resources/target.jpg" />
+        </div>
+    </div>
+</body>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Color Matching Game</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+        <style>
+            span.textInBox {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: xxx-large;
+            }
+            body {
+                font-family: Arial, sans-serif;
+                text-align: center;
+                margin: 0;
+                padding: 20px;
+            }
+            .game-container {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                grid-gap: 10px;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+            .card {
+                height: 80px;
+                background-color: #ddd;
+                border-radius: 5px;
+                cursor: pointer;
+                position: relative;
+            }
+            .timer,
+            .message {
+                margin: 15px 0;
+                font-size: 20px;
+            }
+            button {
+                padding: 10px 20px;
+                font-size: 18px;
+                background-color: #4caf50;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-bottom: 20px;
+            }
+        </style>
+    </head>
+    <body>
+        <button id="startBtn" onclick="javascript: startGame(16)">Start Game (16)</button><br />
+        <button id="startBtn" onclick="javascript: startGame(12)">Start Game (12)</button><br />
+        <button id="startBtn" onclick="javascript: startGame(8)">Start Game (8)</button>
+        <div class="message" id="message">Press Start</div>
+        <div class="game-container" id="gameContainer"></div>
+        <div class="timer" id="timer"></div>
+        <div class="timer" id="click"></div>
+
+        <script>
+            let clicks = 0;
+            let timeOutIds = [];
+            const pairs = [
+                [{ color: "#FF0000" }, { color: "#33FF57" }, { color: "#3357FF" }, { color: "#F3FF33" }, { color: "#FF33F3" }, { color: "#33FFF3" }, { color: "#FF8033" }, { color: "#8033FF" }],
+                [{ character: "A" }, { character: "B" }, { character: "C" }, { character: "X" }, { character: "E" }, { character: "R" }, { character: "V" }, { character: "Z" }],
+                [{ character: "🇨🇦" }, { character: "🇭🇰" }, { character: "🇯🇵" }, { character: "🇬🇧" }, { character: "🇰🇷" }, { character: "🇺🇸" }, { character: "🇩🇪" }, { character: "🇨🇳" }],
+                [{ character: "🐵" }, { character: "🦁" }, { character: "🐼" }, { character: "🐷" }, { character: "🐤" }, { character: "🐙" }, { character: "🦋" }, { character: "🦊" }],
+            ];
+
+            let cards = [];
+            let flippedCards = [];
+            let matchedPairs = 0;
+            let startTime;
+            let gameTimer;
+            let isPreviewPhase = false;
+
+            function startGame(totalCards = 16) {
+                // check if there is any timeOutIds, if yes, then clear it first
+                if (timeOutIds.length > 0) {
+                    for (const id of timeOutIds) {
+                        clearTimeout(id);
+                    }
+                    timeOutIds = [];
+                }
+                const timing = (() => {
+                    if (totalCards == 16) {
+                        return 20000;
+                    }
+                    if (totalCards == 12) {
+                        return 15000;
+                    }
+                    if (totalCards == 8) {
+                        return 10000;
+                    }
+                })();
+                const ran = Math.random() * pairs.length;
+                const index = Math.floor(ran);
+                const pair = pairs[index];
+                if (totalCards / 2 != Math.round(totalCards / 2)) {
+                    console.log("not even");
+                    return;
+                }
+                const totalPair = Math.round(totalCards / 2);
+                // Reset game state
+                clicks = 0;
+                matchedPairs = 0;
+                flippedCards = [];
+                clearInterval(gameTimer);
+
+                const shuffledTotal = [...pair].sort(() => Math.random() - 0.5);
+
+                const newPair = shuffledTotal.slice(0, totalCards / 2).flatMap((i) => [i, i]);
+
+                // return;
+                // Shuffle colorsa
+                const shuffledColors = [...newPair].sort(() => Math.random() - 0.5);
+
+                // Create game board
+                const gameContainer = document.getElementById("gameContainer");
+                gameContainer.innerHTML = "";
+                cards = [];
+                document.getElementById("timer").textContent = ``;
+                document.getElementById("click").textContent = ``;
+                // console.log(shuffledColors);
+                // return;
+                for (let i = 0; i < shuffledColors.length; i++) {
+                    const card = document.createElement("div");
+                    card.style = "position: relative;";
+                    card.className = "card";
+                    if (shuffledColors[i].color == undefined) {
+                        shuffledColors[i].color = "#FFFFFF";
+                    }
+                    card.dataset.color = shuffledColors[i].color;
+                    if (shuffledColors[i].character == undefined) {
+                        shuffledColors[i].character = "";
+                    }
+                    if (shuffledColors[i].color == "#FFFFFF") {
+                        card.style = "border: solid;";
+                    }
+                    card.dataset.text = shuffledColors[i].character;
+                    card.dataset.code = shuffledColors[i].color + "|" + shuffledColors[i].character;
+                    card.dataset.index = i;
+                    card.style.backgroundColor = shuffledColors[i].color;
+                    card.innerHTML = "<span class = 'textInBox'>" + shuffledColors[i].character + "</span>";
+                    gameContainer.appendChild(card);
+                    cards.push(card);
+
+                    card.addEventListener("click", () => flipCard(card, totalPair));
+                }
+
+                // Show preview for 20 seconds
+                document.getElementById("message").textContent = "Memorize the colors in " + timing / 1000 + " seconds";
+                isPreviewPhase = true;
+                document.getElementById("timer").textContent = ``;
+
+                const id = setTimeout(() => {
+                    // Hide all cards after preview
+                    cards.forEach((card) => {
+                        card.style.backgroundColor = "#ddd";
+                        card.innerHTML = "";
+                    });
+
+                    // Start the timer
+                    startTime = Date.now();
+                    gameTimer = setInterval(updateTimer, 500);
+
+                    document.getElementById("message").textContent = "Find matching pairs!";
+                    isPreviewPhase = false;
+                }, timing);
+                timeOutIds.push(id);
+            }
+
+            function flipCard(card, totalPairs) {
+                // Don't allow clicking during preview phase
+                if (isPreviewPhase) return;
+
+                // Don't allow clicking if already matched or already flipped
+                if (card.style.backgroundColor !== "rgb(221, 221, 221)" || flippedCards.length >= 2) return;
+
+                clicks++;
+                document.getElementById("click").textContent = `${clicks}`;
+                // Show the card's color
+                card.style.backgroundColor = card.dataset.color;
+
+                card.innerHTML = "<span class = 'textInBox'>" + card.dataset.text + "</span>";
+                flippedCards.push(card);
+
+                // If we have 2 flipped cards, check for a match
+                if (flippedCards.length === 2) {
+                    setTimeout(checkForMatch(totalPairs), 500);
+                }
+            }
+
+            function checkForMatch(totalPairs) {
+                if (flippedCards.length != 2) {
+                    alert("error");
+                }
+                const [card1, card2] = flippedCards;
+
+                if (card1.dataset.code === card2.dataset.code) {
+                    // Match found!
+                    matchedPairs++;
+                    flippedCards = [];
+
+                    // Check if game is complete
+                    if (matchedPairs === totalPairs) {
+                        clearInterval(gameTimer);
+                        const totalTime = Math.floor((Date.now() - startTime) / 1000);
+                        document.getElementById("message").textContent = `You completed the game in ${clicks} steps!`;
+                    }
+                } else {
+                    // No match, flip cards back
+                    setTimeout(() => {
+                        card1.style.backgroundColor = "#ddd";
+                        card2.style.backgroundColor = "#ddd";
+                        card1.innerHTML = "";
+                        card2.innerHTML = "";
+                        flippedCards = [];
+                    }, 500);
+                }
+            }
+
+            function updateTimer() {
+                const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById("timer").textContent = `Time: ${elapsedSeconds} seconds`;
+                // document.getElementById("click").textContent = `${clicks}`;
+            }
+        </script>
+    </body>
+</html>
